@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Cardiovascular de Caminata - 6 Meses</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 8px 0 0 0; opacity: 0.9; font-size: 0.95rem; }
+
+        .nav-months {
+            display: flex;
+            justify-content: space-between;
+            overflow-x: auto;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 5px;
+        }
+
+        .month-btn {
+            background-color: var(--surface);
+            border: 2px solid #e2e8f0;
+            color: var(--text-light);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .month-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .month-btn.active { background-color: var(--primary); border-color: var(--primary); color: white; }
+
+        .card {
+            background-color: var(--surface);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .month-title { color: var(--primary); margin-top: 0; font-size: 1.4rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        
+        .objective {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* Bloques de Semanas */
+        .block-semana {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        .block-semana h3 { margin-top: 0; color: #334155; font-size: 1.1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+
+        /* Grid de días */
+        .grid-dias {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        /* Tarjeta de cada día */
+        .dia-card {
+            background: var(--surface);
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .dia-card h4 { margin: 0 0 5px 0; font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dia-card .tiempo { font-weight: bold; font-size: 1.2rem; color: var(--text); margin-bottom: 4px; }
+
+        /* Ritmos y Etiquetas */
+        .ritmo { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; }
+        .suave { background-color: #fef08a; color: #713f12; }
+        .moderado { background-color: #bbf7d0; color: #166534; }
+        .vivo { background-color: #fed7aa; color: #9a3412; }
+        
+        .desc_text { font-size: 0.75rem; color: var(--text-light); margin-bottom: 12px; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+
+        /* Botón de estado interactivo */
+        .btn-check {
+            width: 100%;
+            padding: 6px 0;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #64748b;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-check:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+        /* Estilo cuando el día está COMPLETADO */
+        .dia-card.completed {
+            border-color: var(--secondary);
+            background-color: #f0fdf4;
+        }
+        .dia-card.completed .btn-check {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+        .dia-card.completed .btn-check:hover {
+            background-color: var(--secondary-dark);
+        }
+
+        /* Estilo para los días de descanso */
+        .dia-card.descanso-card {
+            background: #f1f5f9;
+            border-style: dashed;
+            opacity: 0.8;
+        }
+        .dia-card.descanso-card .btn-check { display: none; }
+        .descanso-tag { background-color: #cbd5e1; color: #334155; }
+
+        /* Info flotante de zonas */
+        .zones-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        /* PANEL DE REGISTRO DETALLADO */
+        .mini-log-container {
+            border-top: 4px solid var(--secondary);
+            margin-top: 30px;
+        }
+        .mini-log-title {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            color: #1e293b;
+        }
+        .mini-log-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .mini-log-item {
+            background-color: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .mini-log-item strong {
+            color: var(--secondary-dark);
+        }
+        .no-logs {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mi Progreso de Caminata Cardiovascular</h1>
+        <p>Plan interactivo de 6 meses para Mujer de 26 años (61 kg) — ¡Haz clic para marcar tus días hechos!</p>
+    </header>
+
+    <!-- Barra de referencia rápida de zonas cardíacas -->
+    <div class="zones-bar">
+        <span><span class="ritmo suave">Z1 Calentar</span> 95-114 ppm</span>
+        <span><span class="ritmo moderado">Z2 Quema-Grasa</span> 114-133 ppm</span>
+        <span><span class="ritmo vivo">Z3 Cardio/Aeróbico</span> 133-152 ppm</span>
+    </div>
+
+    <!-- Navegación de meses -->
+    <div class="nav-months">
+        <button class="month-btn active" onclick="showMonth(1)">Mes 1</button>
+        <button class="month-btn" onclick="showMonth(2)">Mes 2</button>
+        <button class="month-btn" onclick="showMonth(3)">Mes 3</button>
+        <button class="month-btn" onclick="showMonth(4)">Mes 4</button>
+        <button class="month-btn" onclick="showMonth(5)">Mes 5</button>
+        <button class="month-btn" onclick="showMonth(6)">Mes 6</button>
+    </div>
+
+    <!-- Bloque principal con las semanas y los días -->
+    <div id="month-content" class="card">
+        <!-- Se genera dinámicamente mediante JavaScript -->
+    </div>
+
+    <!-- SECCIÓN DE REGISTRO CON DETALLE DE TRABAJO REALIZADO -->
+    <div class="card mini-log-container">
+        <h3 class="mini-log-title">Historial de Trabajo Realizado:</h3>
+        <ul id="mini-log" class="mini-log-list">
+            <!-- Se actualiza automáticamente aquí -->
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Configuración completa del plan estructurado por Meses, Semanas y Días individuales
+    const planEstructura = {
+        1: {
+            title: "Mes 1: Acondicionamiento y Hábito Base",
+            objective: "Objetivo: Adaptar el ritmo cardíaco de forma controlada. Prioriza regularidad antes que velocidad.",
+            semanas: ["Semana 1", "Semana 2", "Semana 3", "Semana 4"],
+            patron: {
+                "Semana 1": {
+                    Lunes: { tiempo: "20 min", ritmo: "Z1-Z2", clase: "suave", desc: "Ritmo muy cómodo de inicio" },
+                    Martes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Miércoles: { tiempo: "20 min", ritmo: "Z1-Z2", clase: "suave", desc: "Paso regular adaptativo" },
+                    Jueves: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Viernes: { tiempo: "20 min", ritmo: "Zona 2", clase: "moderado", desc: "Mantén pulso estable" },
+                    Sábado: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Estiramientos suaves" },
+                    Domingo: { tiempo: "20 min", ritmo: "Zona 2", clase: "moderado", desc: "Paseo fluido continuo" }
+                },
+                "Semana 2": {
+                    Lunes: { tiempo: "20 min", ritmo: "Z1-Z2", clase: "suave", desc: "Mantén la postura erguida" },
+                    Martes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Miércoles: { tiempo: "20 min", ritmo: "Zona 2", clase: "moderado", desc: "Siente tu respiración" },
+                    Jueves: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Viernes: { tiempo: "25 min", ritmo: "Zona 2", clase: "moderado", desc: "Aumentamos 5 minutos" },
+                    Sábado: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Paseo libre sin reloj" },
+                    Domingo: { tiempo: "25 min", ritmo: "Zona 2", clase: "moderado", desc: "Ritmo constante (114-133 ppm)" }
+                },
+                "Semana 3": {
+                    Lunes: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso firme y continuo" },
+                    Martes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Miércoles: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Camina con los brazos activos" },
+                    Jueves: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Viernes: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Hombros relajados" },
+                    Sábado: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata activa" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso total de piernas" }
+                },
+                "Semana 4": {
+                    Lunes: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Asienta tu base aeróbica" },
+                    Martes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Miércoles: { tiempo: "30 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso alegre sin agobios" },
+                    Jueves: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Viernes: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Ligero aumento de tiempo" },
+                    Sábado: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Ruta en terreno plano" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Preparación para el Mes 2" }
+                }
+            }
+        },
+        2: {
+            title: "Mes 2: Incremento de Resistencia Aeróbica",
+            objective: "Objetivo: Ampliar progresivamente los tiempos para fortalecer las paredes del corazón.",
+            semanas: ["Semana 5", "Semana 6", "Semana 7", "Semana 8"],
+            patron: {
+                "Semana 5": {
+                    Lunes: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Mantén ritmo estable" },
+                    Martes: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Controla pulsaciones" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Braceo activo constante" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata más larga de la semana" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Pausa total" }
+                },
+                "Semana 6": {
+                    Lunes: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso fluido y cómodo" },
+                    Martes: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Intenta no detenerte" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "35 min", ritmo: "Zona 2", clase: "moderado", desc: "Respira hondo por la nariz" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "42 min", ritmo: "Zona 2", clase: "moderado", desc: "Sumando minutos de fondo" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 7": {
+                    Lunes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Ritmo base consolidado" },
+                    Martes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Miércoles: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Prueba meter una cuesta suave" },
+                    Jueves: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso firme" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata larga sostenida" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 8": {
+                    Lunes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Prepara tus piernas" },
+                    Martes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso ágil continuo" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Mantente en rango quema-grasa" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Fondo eficiente de fin de semana" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Listas para el salto de ritmo" }
+                }
+            }
+        },
+        3: {
+            title: "Mes 3: Ritmo Interválico Vivo (Power Walking)",
+            objective: "Objetivo: Entrar en tu Zona 3 (133-152 ppm) de forma controlada con cambios de ritmo acelerados.",
+            semanas: ["Semana 9", "Semana 10", "Semana 11", "Semana 12"],
+            patron: {
+                "Semana 9": {
+                    Lunes: { tiempo: "40 min", ritmo: "Intervalos", clase: "vivo", desc: "Alterna: 3min Z3 rápido + 5min Z2 lento" },
+                    Martes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso suave regenerativo" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "40 min", ritmo: "Intervalos", clase: "vivo", desc: "Alterna: 3min Z3 rápido + 5min Z2 lento" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Ritmo uniforme sin acelerar" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 10": {
+                    Lunes: { tiempo: "40 min", ritmo: "Intervalos", clase: "vivo", desc: "Mismo juego de ritmos que la anterior" },
+                    Martes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Camina suelta y relajada" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "40 min", ritmo: "Intervalos", clase: "vivo", desc: "Aumenta un punto la velocidad en Z3" },
+                    Viernes: { tiempo: "40 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata intermedia cómoda" },
+                    Sábado: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Fondo aeróbico uniforme" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 11": {
+                    Lunes: { tiempo: "45 min", ritmo: "Intervalos", clase: "vivo", desc: "Alterna: 5min en Z3 + 4min en Z2" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Flujo continuo regenerativo" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Intervalos", clase: "vivo", desc: "Alterna: 5min en Z3 + 4min en Z2" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Mantén piernas ágiles" },
+                    Sábado: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Mayor volumen de caminata cómoda" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 12": {
+                    Lunes: { tiempo: "45 min", ritmo: "Intervalos", clase: "vivo", desc: "Domina los tramos en Zona 3" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso de recuperación" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Intervalos", clase: "vivo", desc: "Exige a tu zancada corta y rápida" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Fondo aeróbico consolidado" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Mitad del plan superada" }
+                }
+            }
+        },
+        4: {
+            title: "Mes 4: Resistencia Cardiovascular Sostenida",
+            objective: "Objetivo: Mantener el corazón trabajando de forma continua en Zona 3 por más minutos seguidos.",
+            semanas: ["Semana 13", "Semana 14", "Semana 15", "Semana 16"],
+            patron: {
+                "Semana 13": {
+                    Lunes: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Haz los 30 min centrales fijos en Z3" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata de desahogo suave" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Ritmo continuo alegre" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata larga a ritmo estable" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 14": {
+                    Lunes: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Paso de prisa mantenido" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Suelta los músculos" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Ritmo cardiovascular puro" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso regular estándar" },
+                    Sábado: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata de fondo" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 15": {
+                    Lunes: { tiempo: "50 min", ritmo: "Intervalos", clase: "vivo", desc: "Bloques largos: 3x(10min Z3 + 4min Z2)" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Recuperación activa" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Intervalos", clase: "vivo", desc: "Bloques largos: 3x(10min Z3 + 4min Z2)" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso cómodo" },
+                    Sábado: { tiempo: "55 min", ritmo: "Zona 2", clase: "moderado", desc: "Buscando rozar la hora de caminata" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 16": {
+                    Lunes: { tiempo: "50 min", ritmo: "Intervalos", clase: "vivo", desc: "Mantén la concentración en los ritmos" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso regenerativo fluido" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Intervalos", clase: "vivo", desc: "Esfuerzo controlado aeróbico" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "55 min", ritmo: "Zona 2", clase: "moderado", desc: "Fondo eficiente y largo" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Preparadas para el Mes 5" }
+                }
+            }
+        },
+        5: {
+            title: "Mes 5: El Reto de la Distancia Química",
+            objective: "Objetivo: Caminatas largas para acostumbrar al cuerpo a usar grasas de forma muy optimizada.",
+            semanas: ["Semana 17", "Semana 18", "Semana 19", "Semana 20"],
+            patron: {
+                "Semana 17": {
+                    Lunes: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Ritmo de prisa continuo" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Soltar articulaciones" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Mantén el braceo firme" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "¡Reto de 1 hora continua!" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso total" }
+                },
+                "Semana 18": {
+                    Lunes: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Potencia cardiovascular" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso de alivio" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "45 min", ritmo: "Zona 3", clase: "vivo", desc: "Intensidad estable" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata complementaria" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "1 hora de fondo controlado" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 19": {
+                    Lunes: { tiempo: "50 min", ritmo: "Zona 3", clase: "vivo", desc: "Paso alegre exigente" },
+                    Martes: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso relajado continuo" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Zona 3", clase: "vivo", desc: "Mantén tus pulsaciones estables" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso suave aeróbico" },
+                    Sábado: { tiempo: "70 min", ritmo: "Zona 2", clase: "moderado", desc: "¡Gran fondo de 70 minutos!" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Hidrátate bien al terminar" }
+                },
+                "Semana 20": {
+                    Lunes: { tiempo: "50 min", ritmo: "Zona 3", clase: "vivo", desc: "Resistencia a paso veloz" },
+                    Martes: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Recupera de forma activa" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Zona 3", clase: "vivo", desc: "Último esfuerzo del mes" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "70 min", ritmo: "Zona 2", clase: "moderado", desc: "Fondo largo de resistencia" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "¡Listas para el mes final!" }
+                }
+            }
+        },
+        6: {
+            title: "Mes 6: Optimización Cardíaca y Potencia",
+            objective: "Objetivo: Máxima eficiencia aeróbica. Añadimos desniveles (cuestas) para potenciar sin dañar rodillas.",
+            semanas: ["Semana 21", "Semana 22", "Semana 23", "Semana 24"],
+            patron: {
+                "Semana 21": {
+                    Lunes: { tiempo: "50 min", ritmo: "Cuestas", clase: "vivo", desc: "Busca terrenos con pendientes" },
+                    Martes: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Llano para recuperar" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Cuestas", clase: "vivo", desc: "Fuerza y pulso controlados" },
+                    Viernes: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata de fondo llana" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 22": {
+                    Lunes: { tiempo: "50 min", ritmo: "Cuestas", clase: "vivo", desc: "Caminata potente ascendente" },
+                    Martes: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso regenerativo fluido" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "50 min", ritmo: "Cuestas", clase: "vivo", desc: "Mantén ritmo de subida firme" },
+                    Viernes: { tiempo: "50 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata media" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "1 hora de fondo completo" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 23": {
+                    Lunes: { tiempo: "60 min", ritmo: "Mixto", clase: "vivo", desc: "Alterna ritmos libres en el recorrido" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso ligero suave" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "60 min", ritmo: "Mixto", clase: "vivo", desc: "Exige tramos rápidos intermedios" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Caminata corta" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "Consolidación de resistencia" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Descanso" }
+                },
+                "Semana 24": {
+                    Lunes: { tiempo: "60 min", ritmo: "Mixto", clase: "vivo", desc: "Última semana de exigencia ágil" },
+                    Martes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso cómodo de mantenimiento" },
+                    Miércoles: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "Recuperación" },
+                    Jueves: { tiempo: "60 min", ritmo: "Mixto", clase: "vivo", desc: "Penúltimo entrenamiento del plan" },
+                    Viernes: { tiempo: "45 min", ritmo: "Zona 2", clase: "moderado", desc: "Paso relajado final" },
+                    Sábado: { tiempo: "60 min", ritmo: "Zona 2", clase: "moderado", desc: "¡Última sesión! Reto completado" },
+                    Domingo: { tiempo: "Descanso", ritmo: "Relax", clase: "descanso-tag", desc: "¡Tienes un corazón de atleta!" }
+                }
+            }
+        }
+    };
+
+    // Base de datos de elementos guardados
+    let completadosDB = JSON.parse(localStorage.getItem('walking_checkbox_db')) || {};
+
+    let currentMonth = 1;
+
+    // Cambiar de mes en las pestañas
+    function showMonth(monthNumber) {
+        currentMonth = monthNumber;
+        const buttons = document.querySelectorAll('.month-btn');
+        buttons.forEach((btn, index) => {
+            if (index === (monthNumber - 1)) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+
+        const data = planEstructura[monthNumber];
+        let semanasHTML = '';
+
+        // Construir la interfaz de cada semana y sus días
+        data.semanas.forEach(semana => {
+            let diasHTML = '';
+            const diasData = data.patron[semana];
+
+            for (const [dia, info] of Object.entries(diasData)) {
+                const esDescanso = info.tiempo === "Descanso";
+                const storageKey = `M${monthNumber}-${semana}-${dia}`;
+                const isCompleted = completadosDB[storageKey] ? 'completed' : '';
+                const btnText = completadosDB[storageKey] ? '✓ Hecho' : 'Completar';
+
+                // Generamos la cadena descriptiva de lo realizado
+                const etiquetaTrabajo = `Mes ${monthNumber}, ${semana} - ${dia} (${info.tiempo}, ${info.ritmo})`;
+
+                diasHTML += `
+                    <div class="dia-card ${esDescanso ? 'descanso-card' : ''} ${isCompleted}" id="card-${storageKey}">
+                        <h4>${dia}</h4>
+                        <div class="tiempo">${info.tiempo}</div>
+                        <div><span class="ritmo ${info.clase}">${info.ritmo}</span></div>
+                        <div class="desc_text">${info.desc}</div>
+                        <button class="btn-check" onclick="toggleDia('${storageKey}', '${etiquetaTrabajo}')">${btnText}</button>
+                    </div>
+                `;
+            }
+
+            semanasHTML += `
+                <div class="block-semana">
+                    <h3>${semana}</h3>
+                    <div class="grid-dias">${diasHTML}</div>
+                </div>
+            `;
+        });
+
+        const htmlContent = `
+            <h2 class="month-title">${data.title}</h2>
+            <div class="objective">${data.objective}</div>
+            ${semanasHTML}
+        `;
+
+        document.getElementById('month-content').innerHTML = htmlContent;
+    }
+
+    // Acción interactiva: Marcar o desmarcar un día
+    function toggleDia(key, textoDetalle) {
+        const card = document.getElementById(`card-${key}`);
+        const btn = card.querySelector('.btn-check');
+
+        if (completadosDB[key]) {
+            // Si ya existía, lo borramos (desmarcar)
+            delete completadosDB[key];
+            if(card) card.classList.remove('completed');
+            if(btn) btn.innerText = 'Completar';
+        } else {
+            // Si no existía, guardamos el detalle completo de lo realizado
+            completadosDB[key] = textoDetalle;
+            if(card) card.classList.add('completed');
+            if(btn) btn.innerText = '✓ Hecho';
+        }
+
+        // Guardar estado actual en la memoria del navegador y redibujar el mini registro
+        localStorage.setItem('walking_checkbox_db', JSON.stringify(completadosDB));
+        renderMiniLog();
+    }
+
+    // Dibujar la lista inferior detallando el trabajo hecho
+    function renderMiniLog() {
+        const logContainer = document.getElementById('mini-log');
+        const keys = Object.keys(completadosDB);
+
+        if (keys.length === 0) {
+            logContainer.innerHTML = '<li class="no-logs">Ningún día completado todavía. ¡Empieza hoy!</li>';
+            return;
+        }
+
+        // Renderizar los elementos activos mostrando la actividad guardada
+        logContainer.innerHTML = keys.map(key => {
+            return `<li class="mini-log-item"><strong>✓</strong> ${completadosDB[key]}</li>`;
+        }).join('');
+    }
+
+    // Inicializar mostrando el Mes 1 y pintando logs guardados
+    showMonth(1);
+    renderMiniLog();
+</script>
+
+</body>
+</html>
